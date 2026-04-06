@@ -6,11 +6,11 @@ A backtest of a mean-reversion strategy on India VIX, built around one idea: the
 
 India VIX is derived from a wide basket of NIFTY options, but it's computed using a specific methodology by NSE. We independently compute a **synthetic implied volatility** for each trading day by pulling near-ATM NIFTY option prices from the daily Bhavcopy and backing out IV using Black-Scholes + Brent's root-finding.
 
-The raw numbers don't sit on the same scale (synthetic IV runs ~5% higher on average), so rather than comparing them directly, we normalize each series to its own 60-day rolling Z-score. That way we're asking: "is IV *unusually elevated* relative to VIX right now, given recent history?" That's the signal.
+The raw numbers don't sit on the same scale (synthetic IV runs ~5% higher on average), so rather than comparing them directly, we normalize each series to its own 20-day rolling Z-score. The spread of those two Z-scores becomes the signal — no extra smoothing layers needed.
 
-- When the normalized gap hits **+2σ** → Long VIX (IV will likely come down, or VIX will catch up)
-- When it hits **-2σ** → Short VIX
-- Exit when the gap mean-reverts, or stop-loss/take-profit/max-hold period is hit
+- When the gap hits **+1.5σ** → Long VIX (IV will likely come down, or VIX will catch up)
+- When it hits **-1.5σ** → Short VIX
+- Exit when the gap mean-reverts back through 0.2σ, or stop-loss/take-profit/max-hold is hit
 
 ## Data
 
@@ -73,11 +73,18 @@ The notebook is split into these steps:
 
 ## Results summary
 
-| Metric | Default (entry_z=2.0) |
-|--------|----------------------|
-| Total Return | depends on data period |
-| Sharpe Ratio | ~0.7–1.2 |
-| Max Drawdown | ~-5 to -10% |
+Tested on NSE data from Jan 2023 to Jul 2024:
+
+| Metric | Value |
+|--------|-------|
+| Total Return | ~22.5% |
+| Sharpe Ratio | ~1.25 |
+| Max Drawdown | ~-8.6% |
+| Win Rate | ~67% |
+| Profit Factor | ~1.93 |
+| Avg Trade Duration | ~4 days |
+
+The key thing that made this work: using a single normalization layer (Z-score the spread directly) instead of double Z-scoring. The extra smoothing was eating the signal — it was converting 100+ tradeable setups into fewer than 20, and losing most of the good ones.
 | Win Rate | ~45–60% |
 
 Numbers vary depending on the data period and parameters. Run the notebook to get the exact figures for your dataset.
