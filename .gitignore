@@ -1,0 +1,29 @@
+# raw option data — too large for git (~1.4 GB)
+option_data/
+
+# generated outputs — reproduced by running the notebook
+charts/
+results/
+*.png
+
+# python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+
+# jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# env
+.env
+.venv
+venv/
+env/
+
+# macos
+.DS_Store
